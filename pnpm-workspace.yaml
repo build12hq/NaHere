@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  '@scarf/scarf': false
+  argon2: true
+  esbuild: true
+  '@prisma/engines': true
+  prisma: true
