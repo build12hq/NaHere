@@ -1,12 +1,9 @@
 name: NaHere CI
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
@@ -17,36 +14,62 @@ concurrency:
 
 jobs:
   engineering-checks:
-    name: Engineering Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://nahere:ci-disposable@127.0.0.1:5432/nahere
+      JWT_ACCESS_SECRET: fixture-ci-secret-temporary-000000000000
+      NEXT_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    services:
+      postgres:
+        image: postgis/postgis:16-3.5
+        env:
+          POSTGRES_DB: nahere
+          POSTGRES_USER: nahere
+          POSTGRES_PASSWORD: ci-disposable
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nahere -d nahere"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: 11.25.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '24.23.0'
           cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate Prisma Client
-        run: pnpm --filter "./apps/api" db:generate
-
-      - name: Type checking
-        run: pnpm check-types
-
-      - name: Run backend tests
-        run: pnpm --filter "./apps/api" exec vitest run
-
-      - name: Build applications
-        run: pnpm build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ./apps/api db:generate
+      - run: pnpm --filter ./apps/api db:deploy
+      - run: pnpm --filter ./apps/api db:deploy
+      - run: pnpm check-types
+      - run: pnpm lint
+      - run: pnpm --filter ./apps/api test
+      - run: pnpm build
+      - run: pnpm --filter ./apps/api docs:export && git diff --exit-code -- docs
+      - run: pnpm --filter ./apps/api test:e2e
+      - run: pnpm --filter ./apps/web exec playwright install --with-deps chromium
+      - name: Browser smoke against built applications
+        shell: bash
+        run: |
+          (cd apps/api && exec node dist/main.js) > /tmp/nahere-api.log 2>&1 &
+          api_pid=$!
+          (cd apps/web && exec node node_modules/next/dist/bin/next start --hostname localhost) > /tmp/nahere-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:4000/api/v1/health && curl -fsS http://localhost:3000 >/dev/null; then break; fi
+            sleep 1
+          done
+          pnpm --filter ./apps/web test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: synthetic-browser-test-evidence
+          path: apps/web/test-results
+          if-no-files-found: ignore

@@ -1,107 +1,53 @@
 # NaHere
 
-**Intelligent digital addressing and last-mile location infrastructure.**
+NaHere lets residents record a building and its actual entrance, share directions with guests or rider accounts, and publish a foreground GPS trace for the final approach. Build12 Product 01.
 
-Build12 — Product 01
+| Workspace | Responsibility |
+| --- | --- |
+| `apps/api` | NestJS ESM API, Prisma and PostgreSQL/PostGIS, authentication, sharing and provider adapters |
+| `apps/web` | Next.js/tailwind shell and reference screens, TanStack Query, RHF/Zod and transient Zustand recording |
+| `packages/contracts` | Portable DTO types and shared Zod request schemas |
+| `packages/ui` | Existing shared UI components |
 
-## Overview
+## Local setup
 
-NaHere is an intelligent addressing platform designed to improve location discovery, address accuracy, building entrance identification and last-mile navigation.
+Use Node 24 and pnpm 11.25.0. PostgreSQL 16 with PostGIS is the intended target. If you have Docker, the following runs a disposable database. An isolated Neon development branch works as well.
 
-## Engineering Stack
+```sh
+docker run --name nahere-dev -e POSTGRES_DB=nahere -e POSTGRES_USER=nahere \
+  -e POSTGRES_PASSWORD=local-dev-only -p 127.0.0.1:5432:5432 -d postgis/postgis:16-3.5
+pnpm install --frozen-lockfile
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+```
 
-| Layer | Technology |
-|---|---|
-| Monorepo | Turborepo |
-| Package Manager | pnpm 11.25.0 |
-| Runtime | Node.js 24.23.0 |
-| Frontend | Next.js, React, TypeScript |
-| Styling | Tailwind CSS, shadcn/ui |
-| State Management | Zustand, TanStack Query |
-| Backend | NestJS |
-| ORM | Prisma 7.10.1 |
-| Database | Neon PostgreSQL |
-| Geospatial Engine | PostGIS |
-| API Documentation | Swagger |
-| Testing | Vitest |
-| CI | GitHub Actions |
+On PowerShell use `Copy-Item apps/api/.env.example apps/api/.env` and `Copy-Item apps/web/.env.example apps/web/.env.local`. Run the Docker command as one line or supply an isolated PostGIS connection without Docker. Put the generated value in `JWT_ACCESS_SECRET` locally. If using R2, Google or a licensed postal endpoint, see [OWNER_TODO.md](OWNER_TODO.md). The app supports manual address entry and directions with these providers disabled.
 
-## Repository Structure
+```sh
+pnpm --filter ./apps/api db:generate
+pnpm --filter ./apps/api db:deploy
+pnpm build
+```
 
-- `apps/web` — Frontend application
-- `apps/api` — Backend application
-- `packages/contracts` — Shared API contracts
-- `packages/ui` — Shared UI components
-- `packages/eslint-config` — Shared lint configuration
-- `packages/typescript-config` — Shared TypeScript configuration
+For a populated database created from the scaffold, use the explicit baseline procedure in the deployment runbook before running migrate deploy.
 
-## Getting Started
+Run optional synthetic seed against a disposable DB with `NAHERE_ALLOW_SYNTHETIC_SEED=1` and set `NAHERE_SEED_PASSWORD` locally if you need to sign into the fixture. Then run `pnpm --filter ./apps/api db:seed`. Leave any pre-existing shared database and credentials alone.
 
-Clone the repository:
+In separate shells run `pnpm dev:api` and `pnpm dev:web`. The web app is at [localhost:3000](http://localhost:3000), API readiness at [localhost:4000/api/v1/health](http://localhost:4000/api/v1/health) and development Swagger at [localhost:4000/docs](http://localhost:4000/docs). Use localhost consistently in browser URLs to keep cookie domains aligned.
 
-`git clone https://github.com/build12hq/NaHere.git`
+## Verify
 
-`cd NaHere`
+```sh
+pnpm check-types
+pnpm lint
+pnpm --filter ./apps/api test
+pnpm --filter ./apps/api docs:export
+pnpm --filter ./apps/api test:e2e
+pnpm --filter ./apps/web exec playwright install chromium
+pnpm --filter ./apps/web test:e2e
+```
 
-Install dependencies:
+The API E2E suite uses a built API, starts the process on port 4400, and requires the `DATABASE_URL` environment variable pointing to a disposable migrated database. The browser suite requires the development or built web and API on ports 3000 and 4000 with optional providers disabled. For a preinstalled compatible browser, set `NAHERE_CHROMIUM_PATH`. Web builds use bundled Geist fonts. On API readiness failure, check the runtime database URL, PostGIS installation and connectivity before checking the browser.
 
-`pnpm install --frozen-lockfile`
-
-Copy the environment templates:
-
-- `apps/api/.env.example` to `apps/api/.env`
-- `apps/web/.env.example` to `apps/web/.env.local`
-
-Request authorized development database credentials from the engineering lead. Never use production database credentials for local development.
-
-## Running the Applications
-
-Frontend:
-
-`pnpm dev:web`
-
-Backend:
-
-`pnpm dev:api`
-
-## Development Endpoints
-
-- Frontend: http://localhost:3000
-- Backend: http://localhost:4000/api/v1
-- Swagger: http://localhost:4000/docs
-- Health: http://localhost:4000/api/v1/health
-
-## Engineering Checks
-
-Before submitting a pull request, run:
-
-`pnpm build`
-
-`pnpm check-types`
-
-`pnpm --filter "./apps/api" exec vitest run`
-
-## Contribution Workflow
-
-1. Pull the latest changes from main.
-2. Create a feature branch.
-3. Implement the assigned task.
-4. Run all engineering checks.
-5. Push your feature branch.
-6. Open a pull request against main.
-7. Request a review from the engineering lead.
-8. Resolve review comments before merging.
-
-Do not push directly to main without authorization.
-
-## Database Policy
-
-Database schema changes must be coordinated between backend engineers. Do not execute destructive migrations or reset shared databases.
-
-Never commit environment credentials, API keys or generated Prisma Client files.
-
-## Engineering Culture
-
-Build with purpose. Communicate clearly. Maintain ownership. Deliver quality.
-
-**Build12 — Speed with Excellence.**
+See [frontend integration](docs/FRONTEND_INTEGRATION.md), [contributing](CONTRIBUTING.md), [owner checklist](OWNER_TODO.md) and [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md).

@@ -8,11 +8,206 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum Role {
+  USER
+  RIDER
+  ADMIN
+}
 
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum AddressStatus {
+  ACTIVE
+  ARCHIVED
+  HIDDEN
+}
+
+enum Mode {
+  DRIVE
+  WALK
+  BICYCLE
+  TWO_WHEELER
+}
+
+enum ReportCategory {
+  WRONG_PIN
+  CLOSED_GATE
+  UNSAFE_ROUTE
+  ABUSE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  email        String       @unique
+  handle       String?      @unique
+  passwordHash String?
+  displayName  String       @default("")
+  role         Role         @default(USER)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  addresses    Address[]
+  sessions     Session[]
+  grants       ShareGrant[]
+  reports      Report[]
+  audit        AuditEvent[]
   @@map("users")
+}
+
+model Session {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String    @unique
+  family        String    @db.Uuid
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  rotatedFromId String?   @unique @db.Uuid
+  previous      Session?  @relation("Rotation", fields: [rotatedFromId], references: [id], onDelete: SetNull)
+  successor     Session?  @relation("Rotation")
+  @@index([family])
+  @@index([userId])
+}
+
+model Address {
+  id             String        @id @default(uuid()) @db.Uuid
+  ownerId        String        @db.Uuid
+  owner          User          @relation(fields: [ownerId], references: [id])
+  code           String        @unique
+  label          String
+  latitude       Float
+  longitude      Float
+  geography      Unsupported("geography(Point,4326)")? @default(dbgenerated())
+  addressText    String
+  accessNotes    String?
+  postalCode     String?
+  postalSource   String?
+  datasetVersion String?
+  verifiedAt     DateTime?
+  visibility     Visibility    @default(PRIVATE)
+  status         AddressStatus @default(ACTIVE)
+  version        Int           @default(1)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  entrances      Entrance[]
+  landmarks      Landmark[]
+  grants         ShareGrant[]
+  reports        Report[]
+  media          Media[]
+  @@index([ownerId, status, id])
+}
+
+model Entrance {
+  id         String   @id @default(uuid()) @db.Uuid
+  addressId  String   @db.Uuid
+  address    Address  @relation(fields: [addressId], references: [id])
+  label      String
+  latitude   Float
+  longitude  Float
+  geography  Unsupported("geography(Point,4326)")? @default(dbgenerated())
+  accuracy   Float?
+  notes      String?
+  isPrimary  Boolean  @default(false)
+  traces     RouteTrace[]
+  @@unique([addressId, id])
+}
+
+model Landmark {
+  id         String  @id @default(uuid()) @db.Uuid
+  addressId  String  @db.Uuid
+  address    Address @relation(fields: [addressId], references: [id])
+  label      String
+  notes      String?
+  latitude   Float?
+  longitude  Float?
+  position   Int     @default(0)
+  @@unique([addressId, id])
+  @@index([addressId, position])
+}
+
+model ShareGrant {
+  id          String    @id @default(uuid()) @db.Uuid
+  addressId   String    @db.Uuid
+  address     Address   @relation(fields: [addressId], references: [id])
+  recipientId String?   @db.Uuid
+  recipient   User?     @relation(fields: [recipientId], references: [id])
+  tokenHash   String?   @unique
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  @@index([addressId, recipientId])
+  @@index([recipientId, id])
+}
+
+model RouteTrace {
+  id          String    @id @default(uuid()) @db.Uuid
+  addressId   String    @db.Uuid
+  entranceId  String    @db.Uuid
+  entrance    Entrance  @relation(fields: [addressId, entranceId], references: [addressId, id], onDelete: Cascade)
+  mode        Mode
+  points      Json
+  line        Unsupported("geography(LineString,4326)")?
+  lengthMeters Float
+  version     Int       @default(1)
+  publishedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+  @@index([addressId, entranceId, mode])
+}
+
+model Report {
+  id          String         @id @default(uuid()) @db.Uuid
+  addressId   String         @db.Uuid
+  address     Address        @relation(fields: [addressId], references: [id])
+  reporterId  String?        @db.Uuid
+  reporter    User?          @relation(fields: [reporterId], references: [id])
+  category    ReportCategory
+  details     String
+  status      ReportStatus   @default(OPEN)
+  createdAt   DateTime       @default(now())
+  @@index([addressId, id])
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @db.Uuid
+  actor      User     @relation(fields: [actorId], references: [id])
+  addressId  String   @db.Uuid
+  action     String
+  createdAt  DateTime @default(now())
+  @@index([addressId, createdAt])
+}
+
+model IdempotencyRecord {
+  actorId    String   @db.Uuid
+  scope      String
+  key        String
+  requestHash String
+  resourceId String   @db.Uuid
+  createdAt  DateTime @default(now())
+  @@id([actorId, scope, key])
+}
+
+model Media {
+  id          String    @id @default(uuid()) @db.Uuid
+  addressId   String    @db.Uuid
+  address     Address   @relation(fields: [addressId], references: [id])
+  entranceId  String?   @db.Uuid
+  landmarkId  String?   @db.Uuid
+  stagingKey  String    @unique
+  objectKey   String    @unique
+  contentType String
+  bytes       Int
+  expiresAt   DateTime
+  readyAt     DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  @@index([addressId, readyAt, deletedAt])
 }

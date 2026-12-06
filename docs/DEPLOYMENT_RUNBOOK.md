@@ -1,0 +1,30 @@
+# NaHere deployment and rollback
+
+## Staging first
+
+- Use separate database roles, secrets, provider keys, domains and private buckets for each environment. Deploy web and API to sibling HTTPS origins on the same registrable domain so the host-only SameSite Lax refresh cookie works across those origins.
+- In Vercel select the monorepo project, web workspace and build the web with `pnpm --filter ./apps/web build`, with workspace files available. Set build-time public API base URL and the restricted web Maps key. In the API environment install Node 24 and pnpm 11.25.0. Run frozen install and build with workspace dependencies present. Start using `pnpm --filter ./apps/api start:prod` under systemd or the platform's process supervisor.
+- Set API working directory to the repo, run process as a dedicated non-root user, inject secrets from a protected environment file or secret manager, and restart on failure. Keep listen address on loopback where reverse proxy is colocated. Restrict host firewall to HTTPS and authorized administration, keep Postgres private and allow the API server only through the necessary database route.
+- At the reverse proxy, forward Host and a trusted client IP using a sanitized forwarding chain. Bind plain HTTP privately and redirect only at the external TLS endpoint. Apply rate limits for public API and auth at the edge before scaling replicas. Set no-store for guest HTML at CDN. Disable request-path and query-string logging on guest web and API routes, including CDN access logs and error telemetry. Do not log Authorization, cookies, request or response bodies, signed URLs, Google request URLs or browser auth form data.
+- Current rate limits are process-local. Set an external shared limiter for horizontally scaled deployment and define a recovery flow before public release. Protect provider quotas, alert on 429/503 rates, watch p95 latency, storage capacity and excessive sign-in attempts. App logs contain request ID, method, response code and duration.
+- Nest Observe automatic instrumentation was removed from bootstrap to keep custom request redaction as the default. Review and configure equivalent redaction before enabling additional telemetry.
+- Grant a migration deploy role only the DDL it needs, with PostGIS provisioning as needed. Runtime users require the schema and table privileges for the service. The operator CLI requires the privileges for its action. Never run a seed or test against staging or production.
+
+## Upgrade a scaffold database
+
+The supplied schema had a four-column `users` table and no migrations. For an isolated clone with that table and no migration history, compare its schema with `202612060000_legacy_baseline/migration.sql`. Check normalized-email uniqueness and take a backup. After review, run `pnpm --filter ./apps/api exec prisma7 migrate resolve --applied 202612060000_legacy_baseline` on the correct direct database connection. Then run regular migrate deploy. On an empty database, let migrate deploy apply the baseline automatically. An existing historical row keeps its UUID, normalized email and timestamps; it needs a separately approved credential onboarding flow before it can sign in. If the schema differs or migration history already exists, reconcile it on an isolated clone before proceeding. [Prisma migration baselining](https://www.prisma.io/docs/cli/v7/migrate/resolve)
+
+## Change window
+
+1. Record the previous artifact, migration history, owner of the change, QA lead and incident channel. Snapshot the database and check you can restore a copy. Preflight legacy upgrade on a branch. Check for duplicates with `SELECT lower(btrim(email)), count(*) FROM users GROUP BY 1 HAVING count(*) > 1;` and reconcile with explicit approval if needed.
+2. Run one migration job with the direct migration connection via `pnpm --filter ./apps/api db:deploy`. Record status. Provision runtime secrets independently. Never use migrate reset or db push on a shared database.
+3. Deploy the API artifact and confirm `GET /api/v1/health` returns HTTP 200 with database connected. Check production Swagger is disabled. Deploy the matching web. Verify CORS for only the actual web origin and secure cookies via browser tools. Confirm anonymous guest access, correct entrance, mode warning or fallback, revocation, report isolation and audit. Test storage and maps live only when their staging settings are enabled.
+4. Record the exact revision, URLs, migration checksum and results. Only advance to production after pilot acceptance and explicit owner authorization. Repeat the staging process with independently reviewed production settings.
+
+## Recovery
+
+Roll back application artifacts together if the previous versions support the migrated schema. This candidate adds tables and fields to the scaffold. Avoid reverting SQL in place. Prefer a reviewed forward fix. If data restoration is unavoidable, isolate writes, assess data loss, restore to a separate database from a verified snapshot and get explicit sign-off before switching traffic. If a guest URL or photo URL leaks, revoke the affected grant; if necessary hide the address and remove the object. Signed photo read URLs can remain valid until expiration. JWT secret rotation invalidates access JWTs. Guest links are derived from the configured guest signing secret and their stored hashes remain authoritative for existing reads.
+
+## Retention and incidents
+
+Limit address sharing to intended recipients and obtain consent before recording a trace. Avoid photos containing unrelated people, plates or private details. Confirm consent and field-trial terms, correction and deletion request paths, retention periods, Nigerian data protection obligations and breach response with the responsible owner. Address archive is access removal. Permanent address, user, report, audit and session erasure workflows require a defined legal and operational retention policy. Prune expired staging objects using R2 lifecycle and run the CLI for expired or deleted photo records. Assign named owner, on-call engineer and privacy contact before staging opens to outside users.

@@ -28,6 +28,7 @@ export class HealthController {
         status: 'error',
         service: 'NaHere API',
         database: 'unavailable',
+        timestamp: new Date().toISOString(),
       });
     }
   }

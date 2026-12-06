@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ApiStatus } from '@/components/api-status';
@@ -23,7 +24,7 @@ export default function Home() {
           <p>Architecture: Turborepo</p>
           <ApiStatus />
           <p className="text-green-400">
-            Frontend boilerplate initialized
+            <Link className="underline" href="/dashboard">Open NaHere dashboard</Link>
           </p>
         </Card>
 
