@@ -1,0 +1,19 @@
+.shell {max-width: 70rem; margin: auto; padding: clamp(1rem,4vw,3rem); color: var(--foreground);}
+.shell h1 {font-size: clamp(1.7rem,5vw,2.8rem); margin: 1rem 0;}
+.shell h2 {font-size: 1.32rem; margin: 1rem 0 .5rem;}
+.shell nav,.actions {display: flex; gap: .65rem; flex-wrap: wrap; align-items: center;}
+.shell a {text-decoration: underline; text-underline-offset: .2em;}
+.shell form,.card {display: grid; gap: .75rem; padding: 1rem; margin: 1rem 0; border: 1px solid var(--border); border-radius: .65rem;}
+.shell label {display: grid; gap: .3rem;}
+.shell input,.shell select,.shell textarea {border: 1px solid var(--border); padding: .55rem; border-radius: .35rem; width: 100%; background: var(--background);}
+.shell button {border: 1px solid var(--border); background: var(--primary); color: var(--primary-foreground); padding: .55rem .85rem; border-radius: .35rem; cursor: pointer;}
+.shell button:disabled {opacity: .55; cursor: default;}
+.shell :focus-visible {outline: 2px solid #248a70; outline-offset: 3px;}
+.shell ul,.shell ol {padding-left: 1.5rem;}
+.shell pre {white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto;}
+.grid {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .8rem;}
+.map {width: 100%; min-height: 18rem; border: 1px solid var(--border); border-radius: .4rem;}
+.notice {margin: .7rem 0; padding: .7rem; border-left: .2rem solid #248a70;}
+
+.wizardStep {display: grid; gap: .75rem; min-width: 0;}
+.wizardStep[hidden] {display: none;}

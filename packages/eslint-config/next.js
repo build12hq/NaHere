@@ -16,6 +16,8 @@ export const nextJsConfig = [
     ".next/**",
     "out/**",
     "build/**",
+    "playwright-report/**",
+    "test-results/**",
     "next-env.d.ts",
   ]),
   {
@@ -23,6 +25,7 @@ export const nextJsConfig = [
       globals: {
         ...globals.browser,
         ...globals.serviceworker,
+        process: "readonly",
       },
     },
   },

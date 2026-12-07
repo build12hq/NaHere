@@ -1,0 +1,1550 @@
+{
+  "parameters": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "child": "00000000-0000-4000-8000-000000000003",
+    "shareId": "00000000-0000-4000-8000-000000000005",
+    "traceId": "00000000-0000-4000-8000-000000000006",
+    "reportId": "00000000-0000-4000-8000-000000000007",
+    "mediaId": "00000000-0000-4000-8000-000000000008",
+    "token": "SYNTHETIC_TOKEN_PLACEHOLDER_123456789012345",
+    "code": "NH-11223344AABBCCDD"
+  },
+  "operations": [
+    {
+      "issue": "BASE",
+      "method": "GET",
+      "path": "/",
+      "actor": "public",
+      "action": "Preserved API greeting",
+      "body": null,
+      "response": "Hello World!",
+      "status": 200,
+      "query": "",
+      "errors": []
+    },
+    {
+      "issue": "K-08",
+      "method": "GET",
+      "path": "/health",
+      "actor": "public",
+      "action": "Read database readiness",
+      "body": null,
+      "response": {
+        "status": "ok",
+        "service": "NaHere API",
+        "database": "connected",
+        "timestamp": "2026-01-01T13:00:00.000Z"
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        503
+      ]
+    },
+    {
+      "issue": "K-01",
+      "method": "POST",
+      "path": "/auth/register",
+      "actor": "csrf",
+      "action": "Create account and refresh cookie",
+      "body": {
+        "email": "resident@example.invalid",
+        "password": "example-passphrase-only",
+        "handle": "pilot_resident",
+        "displayName": "Pilot Resident",
+        "role": "USER"
+      },
+      "response": {
+        "data": {
+          "user": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "handle": "pilot_resident",
+            "displayName": "Pilot Resident",
+            "email": "resident@example.invalid",
+            "role": "USER"
+          },
+          "accessToken": "ACCESS_TOKEN_FROM_RESPONSE"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        403,
+        409
+      ]
+    },
+    {
+      "issue": "K-01",
+      "method": "POST",
+      "path": "/auth/login",
+      "actor": "csrf",
+      "action": "Sign in and receive refresh cookie",
+      "body": {
+        "email": "resident@example.invalid",
+        "password": "example-passphrase-only"
+      },
+      "response": {
+        "data": {
+          "user": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "handle": "pilot_resident",
+            "displayName": "Pilot Resident",
+            "email": "resident@example.invalid",
+            "role": "USER"
+          },
+          "accessToken": "ACCESS_TOKEN_FROM_RESPONSE"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        401,
+        403
+      ]
+    },
+    {
+      "issue": "K-02",
+      "method": "POST",
+      "path": "/auth/refresh",
+      "actor": "cookie",
+      "action": "Rotate the refresh cookie",
+      "body": null,
+      "response": {
+        "data": {
+          "user": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "handle": "pilot_resident",
+            "displayName": "Pilot Resident",
+            "email": "resident@example.invalid",
+            "role": "USER"
+          },
+          "accessToken": "ACCESS_TOKEN_FROM_RESPONSE"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        401,
+        403,
+        409
+      ]
+    },
+    {
+      "issue": "K-02",
+      "method": "POST",
+      "path": "/auth/logout",
+      "actor": "cookie",
+      "action": "Revoke current session and clear cookie",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        403
+      ]
+    },
+    {
+      "issue": "K-02",
+      "method": "POST",
+      "path": "/auth/logout-all",
+      "actor": "bearer+csrf",
+      "action": "Revoke all sessions and clear cookie",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        401,
+        403
+      ]
+    },
+    {
+      "issue": "P-05",
+      "method": "GET",
+      "path": "/users/me",
+      "actor": "bearer",
+      "action": "Read current profile",
+      "body": null,
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "handle": "pilot_resident",
+          "displayName": "Pilot Resident",
+          "email": "resident@example.invalid",
+          "role": "USER"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": []
+    },
+    {
+      "issue": "P-05",
+      "method": "PATCH",
+      "path": "/users/me",
+      "actor": "bearer",
+      "action": "Update current profile",
+      "body": {
+        "displayName": "Pilot Rider",
+        "role": "RIDER"
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "handle": "pilot_resident",
+          "displayName": "Pilot Rider",
+          "email": "resident@example.invalid",
+          "role": "RIDER"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        403
+      ]
+    },
+    {
+      "issue": "P-05",
+      "method": "GET",
+      "path": "/users/lookup",
+      "actor": "bearer",
+      "action": "Resolve exact normalized recipient handle",
+      "body": null,
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "handle": "pilot_resident",
+          "displayName": "Pilot Resident"
+        }
+      },
+      "status": 200,
+      "query": "?handle=pilot_resident",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-01",
+      "method": "POST",
+      "path": "/addresses",
+      "actor": "bearer",
+      "action": "Save an owned address with a separate primary entrance",
+      "body": {
+        "label": "Pilot entrance",
+        "building": {
+          "latitude": 6.5244,
+          "longitude": 3.3792
+        },
+        "addressText": "Synthetic demo location",
+        "accessNotes": "Use the gate after the kiosk",
+        "visibility": "PRIVATE",
+        "primaryEntrance": {
+          "latitude": 6.5248,
+          "longitude": 3.3795,
+          "label": "Main gate"
+        },
+        "postalCode": "",
+        "landmarks": [
+          {
+            "label": "Blue kiosk",
+            "notes": "Turn left after the kiosk",
+            "position": 0
+          }
+        ]
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "code": "NH-11223344AABBCCDD",
+          "label": "Pilot entrance",
+          "building": {
+            "latitude": 6.5244,
+            "longitude": 3.3792
+          },
+          "addressText": "Synthetic demo location",
+          "accessNotes": "Use the gate after the kiosk",
+          "postalCode": null,
+          "postalSource": null,
+          "datasetVersion": null,
+          "verifiedAt": null,
+          "version": 1,
+          "visibility": "PRIVATE",
+          "canEdit": true,
+          "entrances": [
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "label": "Main gate",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "notes": null,
+              "accuracy": null,
+              "isPrimary": true
+            }
+          ],
+          "landmarks": [
+            {
+              "label": "Blue kiosk",
+              "notes": "Turn left after the kiosk",
+              "position": 0,
+              "id": "00000000-0000-4000-8000-000000000004",
+              "coordinate": null
+            }
+          ]
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        409,
+        503
+      ]
+    },
+    {
+      "issue": "P-01",
+      "method": "GET",
+      "path": "/addresses",
+      "actor": "bearer",
+      "action": "Page owned active addresses",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "code": "NH-11223344AABBCCDD",
+            "label": "Pilot entrance",
+            "building": {
+              "latitude": 6.5244,
+              "longitude": 3.3792
+            },
+            "addressText": "Synthetic demo location",
+            "accessNotes": "Use the gate after the kiosk",
+            "postalCode": null,
+            "postalSource": null,
+            "datasetVersion": null,
+            "verifiedAt": null,
+            "version": 1,
+            "visibility": "PRIVATE",
+            "canEdit": true,
+            "entrances": [
+              {
+                "latitude": 6.5248,
+                "longitude": 3.3795,
+                "label": "Main gate",
+                "id": "00000000-0000-4000-8000-000000000003",
+                "notes": null,
+                "accuracy": null,
+                "isPrimary": true
+              }
+            ],
+            "landmarks": [
+              {
+                "label": "Blue kiosk",
+                "notes": "Turn left after the kiosk",
+                "position": 0,
+                "id": "00000000-0000-4000-8000-000000000004",
+                "coordinate": null
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "nextCursor": null
+        }
+      },
+      "status": 200,
+      "query": "?limit=20",
+      "errors": []
+    },
+    {
+      "issue": "P-01",
+      "method": "GET",
+      "path": "/addresses/{id}",
+      "actor": "bearer",
+      "action": "Read an authorized active address",
+      "body": null,
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "code": "NH-11223344AABBCCDD",
+          "label": "Pilot entrance",
+          "building": {
+            "latitude": 6.5244,
+            "longitude": 3.3792
+          },
+          "addressText": "Synthetic demo location",
+          "accessNotes": "Use the gate after the kiosk",
+          "postalCode": null,
+          "postalSource": null,
+          "datasetVersion": null,
+          "verifiedAt": null,
+          "version": 1,
+          "visibility": "PRIVATE",
+          "canEdit": true,
+          "entrances": [
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "label": "Main gate",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "notes": null,
+              "accuracy": null,
+              "isPrimary": true
+            }
+          ],
+          "landmarks": [
+            {
+              "label": "Blue kiosk",
+              "notes": "Turn left after the kiosk",
+              "position": 0,
+              "id": "00000000-0000-4000-8000-000000000004",
+              "coordinate": null
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-01",
+      "method": "PATCH",
+      "path": "/addresses/{id}",
+      "actor": "owner",
+      "action": "Save current-version address fields",
+      "body": {
+        "version": 1,
+        "label": "Updated pilot entrance"
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "code": "NH-11223344AABBCCDD",
+          "label": "Updated pilot entrance",
+          "building": {
+            "latitude": 6.5244,
+            "longitude": 3.3792
+          },
+          "addressText": "Synthetic demo location",
+          "accessNotes": "Use the gate after the kiosk",
+          "postalCode": null,
+          "postalSource": null,
+          "datasetVersion": null,
+          "verifiedAt": null,
+          "version": 2,
+          "visibility": "PRIVATE",
+          "canEdit": true,
+          "entrances": [
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "label": "Main gate",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "notes": null,
+              "accuracy": null,
+              "isPrimary": true
+            }
+          ],
+          "landmarks": [
+            {
+              "label": "Blue kiosk",
+              "notes": "Turn left after the kiosk",
+              "position": 0,
+              "id": "00000000-0000-4000-8000-000000000004",
+              "coordinate": null
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "issue": "P-01",
+      "method": "DELETE",
+      "path": "/addresses/{id}",
+      "actor": "owner",
+      "action": "Archive address and remove access",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-02",
+      "method": "POST",
+      "path": "/addresses/{id}/entrances",
+      "actor": "owner",
+      "action": "Create secondary entrance",
+      "body": {
+        "latitude": 6.5248,
+        "longitude": 3.3795,
+        "label": "Foot gate"
+      },
+      "response": {
+        "data": {
+          "latitude": 6.5248,
+          "longitude": 3.3795,
+          "label": "Foot gate",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "notes": null,
+          "accuracy": null,
+          "isPrimary": false,
+          "addressId": "00000000-0000-4000-8000-000000000002"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-02",
+      "method": "PATCH",
+      "path": "/addresses/{id}/entrances/{child}",
+      "actor": "owner",
+      "action": "Edit entrance fields",
+      "body": {
+        "notes": "Use the pedestrian opening"
+      },
+      "response": {
+        "data": {
+          "latitude": 6.5248,
+          "longitude": 3.3795,
+          "label": "Main gate",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "notes": "Use the pedestrian opening",
+          "accuracy": null,
+          "isPrimary": true,
+          "addressId": "00000000-0000-4000-8000-000000000002"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-02",
+      "method": "DELETE",
+      "path": "/addresses/{id}/entrances/{child}",
+      "actor": "owner",
+      "action": "Delete or replace a primary entrance",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "issue": "P-02",
+      "method": "POST",
+      "path": "/addresses/{id}/entrances/{child}/primary",
+      "actor": "owner",
+      "action": "Switch primary entrance",
+      "body": null,
+      "response": {
+        "data": {
+          "latitude": 6.5248,
+          "longitude": 3.3795,
+          "label": "Main gate",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "notes": null,
+          "accuracy": null,
+          "isPrimary": true,
+          "addressId": "00000000-0000-4000-8000-000000000002"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-03",
+      "method": "POST",
+      "path": "/addresses/{id}/landmarks",
+      "actor": "owner",
+      "action": "Create an ordered landmark",
+      "body": {
+        "label": "Blue kiosk",
+        "notes": "Turn left after the kiosk",
+        "position": 0
+      },
+      "response": {
+        "data": {
+          "label": "Blue kiosk",
+          "notes": "Turn left after the kiosk",
+          "position": 0,
+          "id": "00000000-0000-4000-8000-000000000004",
+          "addressId": "00000000-0000-4000-8000-000000000002",
+          "latitude": null,
+          "longitude": null
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-03",
+      "method": "PATCH",
+      "path": "/addresses/{id}/landmarks/{child}",
+      "actor": "owner",
+      "action": "Edit or reorder landmark",
+      "body": {
+        "position": 2
+      },
+      "response": {
+        "data": {
+          "label": "Blue kiosk",
+          "notes": "Turn left after the kiosk",
+          "position": 2,
+          "id": "00000000-0000-4000-8000-000000000004",
+          "addressId": "00000000-0000-4000-8000-000000000002",
+          "latitude": null,
+          "longitude": null
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-03",
+      "method": "DELETE",
+      "path": "/addresses/{id}/landmarks/{child}",
+      "actor": "owner",
+      "action": "Remove landmark",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-04",
+      "method": "GET",
+      "path": "/postcodes/lookup",
+      "actor": "bearer",
+      "action": "Check optional authorized postcode adapter",
+      "body": null,
+      "response": {
+        "data": {
+          "status": "UNAVAILABLE",
+          "result": null
+        }
+      },
+      "status": 200,
+      "query": "?code=000001",
+      "errors": []
+    },
+    {
+      "issue": "K-03",
+      "method": "POST",
+      "path": "/geospatial/reverse-geocode",
+      "actor": "bearer",
+      "action": "Suggest display labels from a building pin",
+      "body": {
+        "latitude": 6.5244,
+        "longitude": 3.3792
+      },
+      "response": {
+        "data": {
+          "status": "UNAVAILABLE",
+          "suggestion": null
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": []
+    },
+    {
+      "issue": "K-03",
+      "method": "GET",
+      "path": "/geospatial/suggestions",
+      "actor": "bearer",
+      "action": "Get optional Places suggestions",
+      "body": null,
+      "response": {
+        "data": {
+          "status": "UNAVAILABLE",
+          "suggestions": []
+        }
+      },
+      "status": 200,
+      "query": "?q=Example%20Road",
+      "errors": []
+    },
+    {
+      "issue": "P-06",
+      "method": "POST",
+      "path": "/addresses/{id}/shares/links",
+      "actor": "owner",
+      "action": "Generate expiring guest link and QR text",
+      "body": {
+        "expiresInHours": 24
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "kind": "LINK",
+          "recipientId": null,
+          "expiresAt": "2026-01-02T13:00:00.000Z",
+          "revokedAt": null,
+          "createdAt": "2026-01-01T13:00:00.000Z",
+          "url": "http://localhost:3000/s/SYNTHETIC_TOKEN_PLACEHOLDER_123456789012345",
+          "qrPayload": "http://localhost:3000/s/SYNTHETIC_TOKEN_PLACEHOLDER_123456789012345"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "issue": "P-06",
+      "method": "GET",
+      "path": "/addresses/{id}/shares",
+      "actor": "owner",
+      "action": "List guest and direct grants",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "kind": "LINK",
+            "recipientId": null,
+            "expiresAt": "2026-01-02T13:00:00.000Z",
+            "revokedAt": null,
+            "createdAt": "2026-01-01T13:00:00.000Z"
+          }
+        ],
+        "meta": {
+          "nextCursor": null
+        }
+      },
+      "status": 200,
+      "query": "?limit=20",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-06",
+      "method": "DELETE",
+      "path": "/addresses/{id}/shares/{shareId}",
+      "actor": "owner",
+      "action": "Revoke guest or direct grant",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-06",
+      "method": "GET",
+      "path": "/public/shares/{token}",
+      "actor": "public",
+      "action": "Read address with valid guest token",
+      "body": null,
+      "response": {
+        "data": {
+          "code": "NH-11223344AABBCCDD",
+          "label": "Pilot entrance",
+          "building": {
+            "latitude": 6.5244,
+            "longitude": 3.3792
+          },
+          "addressText": "Synthetic demo location",
+          "accessNotes": "Use the gate after the kiosk",
+          "postalCode": null,
+          "postalSource": null,
+          "datasetVersion": null,
+          "verifiedAt": null,
+          "canEdit": false,
+          "entrances": [
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "label": "Main gate",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "notes": null,
+              "accuracy": null,
+              "isPrimary": true
+            }
+          ],
+          "landmarks": [
+            {
+              "label": "Blue kiosk",
+              "notes": "Turn left after the kiosk",
+              "position": 0,
+              "coordinate": null
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-07",
+      "method": "POST",
+      "path": "/addresses/{id}/shares/direct",
+      "actor": "owner",
+      "action": "Grant access to an exact account handle",
+      "body": {
+        "recipientHandle": "pilot_rider",
+        "expiresInHours": 24
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "kind": "DIRECT",
+          "recipientId": "00000000-0000-4000-8000-000000000001",
+          "expiresAt": "2026-01-02T13:00:00.000Z",
+          "revokedAt": null,
+          "createdAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "issue": "P-07",
+      "method": "GET",
+      "path": "/shares/received",
+      "actor": "bearer",
+      "action": "Page direct grants in recipient inbox",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000005",
+            "expiresAt": "2026-01-02T13:00:00.000Z",
+            "address": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "label": "Pilot entrance",
+              "code": "NH-11223344AABBCCDD"
+            }
+          }
+        ],
+        "meta": {
+          "nextCursor": null
+        }
+      },
+      "status": 200,
+      "query": "?limit=20",
+      "errors": []
+    },
+    {
+      "issue": "P-07",
+      "method": "GET",
+      "path": "/public/addresses/{code}",
+      "actor": "public",
+      "action": "Resolve an active public address code",
+      "body": null,
+      "response": {
+        "data": {
+          "code": "NH-11223344AABBCCDD",
+          "label": "Pilot entrance",
+          "building": {
+            "latitude": 6.5244,
+            "longitude": 3.3792
+          },
+          "addressText": "Synthetic demo location",
+          "accessNotes": "Use the gate after the kiosk",
+          "postalCode": null,
+          "postalSource": null,
+          "datasetVersion": null,
+          "verifiedAt": null,
+          "canEdit": false,
+          "entrances": [
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "label": "Main gate",
+              "id": "00000000-0000-4000-8000-000000000003",
+              "notes": null,
+              "accuracy": null,
+              "isPrimary": true
+            }
+          ],
+          "landmarks": [
+            {
+              "label": "Blue kiosk",
+              "notes": "Turn left after the kiosk",
+              "position": 0,
+              "coordinate": null
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "K-05",
+      "method": "GET",
+      "path": "/addresses/{id}/traces",
+      "actor": "owner",
+      "action": "Page drafts and published traces",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "entranceId": "00000000-0000-4000-8000-000000000003",
+            "mode": "WALK",
+            "points": [
+              {
+                "latitude": 6.52465,
+                "longitude": 3.3794,
+                "accuracy": 12,
+                "timestamp": "2026-01-01T12:59:00.000Z"
+              },
+              {
+                "latitude": 6.5248,
+                "longitude": 3.3795,
+                "accuracy": 10,
+                "timestamp": "2026-01-01T12:59:16.000Z"
+              }
+            ],
+            "id": "00000000-0000-4000-8000-000000000006",
+            "addressId": "00000000-0000-4000-8000-000000000002",
+            "version": 1,
+            "lengthMeters": 20.0,
+            "publishedAt": null,
+            "updatedAt": "2026-01-01T13:00:00.000Z"
+          }
+        ],
+        "meta": {
+          "nextCursor": null
+        }
+      },
+      "status": 200,
+      "query": "?limit=20",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "K-05",
+      "method": "POST",
+      "path": "/addresses/{id}/traces",
+      "actor": "owner",
+      "action": "Save a previewed trace draft",
+      "body": {
+        "entranceId": "00000000-0000-4000-8000-000000000003",
+        "mode": "WALK",
+        "points": [
+          {
+            "latitude": 6.52465,
+            "longitude": 3.3794,
+            "accuracy": 12,
+            "timestamp": "2026-01-01T12:59:00.000Z"
+          },
+          {
+            "latitude": 6.5248,
+            "longitude": 3.3795,
+            "accuracy": 10,
+            "timestamp": "2026-01-01T12:59:16.000Z"
+          }
+        ]
+      },
+      "response": {
+        "data": {
+          "entranceId": "00000000-0000-4000-8000-000000000003",
+          "mode": "WALK",
+          "points": [
+            {
+              "latitude": 6.52465,
+              "longitude": 3.3794,
+              "accuracy": 12,
+              "timestamp": "2026-01-01T12:59:00.000Z"
+            },
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "accuracy": 10,
+              "timestamp": "2026-01-01T12:59:16.000Z"
+            }
+          ],
+          "id": "00000000-0000-4000-8000-000000000006",
+          "addressId": "00000000-0000-4000-8000-000000000002",
+          "version": 1,
+          "lengthMeters": 20.0,
+          "publishedAt": null,
+          "updatedAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "K-05",
+      "method": "PATCH",
+      "path": "/addresses/{id}/traces/{traceId}",
+      "actor": "owner",
+      "action": "Replace the current draft version",
+      "body": {
+        "entranceId": "00000000-0000-4000-8000-000000000003",
+        "mode": "WALK",
+        "points": [
+          {
+            "latitude": 6.52465,
+            "longitude": 3.3794,
+            "accuracy": 12,
+            "timestamp": "2026-01-01T12:59:00.000Z"
+          },
+          {
+            "latitude": 6.5248,
+            "longitude": 3.3795,
+            "accuracy": 10,
+            "timestamp": "2026-01-01T12:59:16.000Z"
+          }
+        ],
+        "version": 1
+      },
+      "response": {
+        "data": {
+          "entranceId": "00000000-0000-4000-8000-000000000003",
+          "mode": "WALK",
+          "points": [
+            {
+              "latitude": 6.52465,
+              "longitude": 3.3794,
+              "accuracy": 12,
+              "timestamp": "2026-01-01T12:59:00.000Z"
+            },
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "accuracy": 10,
+              "timestamp": "2026-01-01T12:59:16.000Z"
+            }
+          ],
+          "id": "00000000-0000-4000-8000-000000000006",
+          "addressId": "00000000-0000-4000-8000-000000000002",
+          "version": 2,
+          "lengthMeters": 20.0,
+          "publishedAt": null,
+          "updatedAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "issue": "K-05",
+      "method": "POST",
+      "path": "/addresses/{id}/traces/{traceId}/publish",
+      "actor": "owner",
+      "action": "Publish the reviewed draft version",
+      "body": {
+        "version": 1
+      },
+      "response": {
+        "data": {
+          "entranceId": "00000000-0000-4000-8000-000000000003",
+          "mode": "WALK",
+          "points": [
+            {
+              "latitude": 6.52465,
+              "longitude": 3.3794,
+              "accuracy": 12,
+              "timestamp": "2026-01-01T12:59:00.000Z"
+            },
+            {
+              "latitude": 6.5248,
+              "longitude": 3.3795,
+              "accuracy": 10,
+              "timestamp": "2026-01-01T12:59:16.000Z"
+            }
+          ],
+          "id": "00000000-0000-4000-8000-000000000006",
+          "addressId": "00000000-0000-4000-8000-000000000002",
+          "version": 2,
+          "lengthMeters": 20.0,
+          "publishedAt": "2026-01-01T13:00:00.000Z",
+          "updatedAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404,
+        409
+      ]
+    },
+    {
+      "issue": "K-05",
+      "method": "DELETE",
+      "path": "/addresses/{id}/traces/{traceId}",
+      "actor": "owner",
+      "action": "Remove draft or published trace",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "K-06",
+      "method": "POST",
+      "path": "/addresses/{id}/navigation/route",
+      "actor": "bearer",
+      "action": "Route to a selected entrance or use manual fallback",
+      "body": {
+        "origin": {
+          "latitude": 6.5244,
+          "longitude": 3.3792
+        },
+        "mode": "WALK",
+        "entranceId": "00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "data": {
+          "status": "PROVIDER_UNAVAILABLE",
+          "entrance": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "label": "Main gate",
+            "latitude": 6.5248,
+            "longitude": 3.3795,
+            "notes": null,
+            "accuracy": null
+          },
+          "mode": "WALK",
+          "segment": null,
+          "providerDestination": {
+            "latitude": 6.5248,
+            "longitude": 3.3795
+          },
+          "localTrace": null,
+          "instructions": {
+            "accessNotes": "Use the gate after the kiosk",
+            "entranceNotes": null,
+            "landmarks": [
+              {
+                "label": "Blue kiosk",
+                "notes": "Turn left after the kiosk"
+              }
+            ]
+          },
+          "warnings": [
+            "Confirm that the selected entrance is open and accessible before proceeding."
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-08",
+      "method": "GET",
+      "path": "/addresses/{id}/media",
+      "actor": "bearer",
+      "action": "Mint short-lived photo read URLs",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "entranceId": "00000000-0000-4000-8000-000000000003",
+            "landmarkId": null,
+            "expiresInSeconds": 120,
+            "url": "https://storage.example.invalid/presigned-get"
+          }
+        ]
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "K-06",
+      "method": "POST",
+      "path": "/public/shares/{token}/navigation/route",
+      "actor": "public",
+      "action": "Route to a selected entrance or use manual fallback",
+      "body": {
+        "origin": {
+          "latitude": 6.5244,
+          "longitude": 3.3792
+        },
+        "mode": "WALK",
+        "entranceId": "00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "data": {
+          "status": "PROVIDER_UNAVAILABLE",
+          "entrance": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "label": "Main gate",
+            "latitude": 6.5248,
+            "longitude": 3.3795,
+            "notes": null,
+            "accuracy": null
+          },
+          "mode": "WALK",
+          "segment": null,
+          "providerDestination": {
+            "latitude": 6.5248,
+            "longitude": 3.3795
+          },
+          "localTrace": null,
+          "instructions": {
+            "accessNotes": "Use the gate after the kiosk",
+            "entranceNotes": null,
+            "landmarks": [
+              {
+                "label": "Blue kiosk",
+                "notes": "Turn left after the kiosk"
+              }
+            ]
+          },
+          "warnings": [
+            "Confirm that the selected entrance is open and accessible before proceeding."
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-08",
+      "method": "GET",
+      "path": "/public/shares/{token}/media",
+      "actor": "public",
+      "action": "Mint short-lived photo read URLs",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "entranceId": "00000000-0000-4000-8000-000000000003",
+            "landmarkId": null,
+            "expiresInSeconds": 120,
+            "url": "https://storage.example.invalid/presigned-get"
+          }
+        ]
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "K-06",
+      "method": "POST",
+      "path": "/public/addresses/{code}/navigation/route",
+      "actor": "public",
+      "action": "Route to a selected entrance or use manual fallback",
+      "body": {
+        "origin": {
+          "latitude": 6.5244,
+          "longitude": 3.3792
+        },
+        "mode": "WALK",
+        "entranceId": "00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "data": {
+          "status": "PROVIDER_UNAVAILABLE",
+          "entrance": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "label": "Main gate",
+            "latitude": 6.5248,
+            "longitude": 3.3795,
+            "notes": null,
+            "accuracy": null
+          },
+          "mode": "WALK",
+          "segment": null,
+          "providerDestination": {
+            "latitude": 6.5248,
+            "longitude": 3.3795
+          },
+          "localTrace": null,
+          "instructions": {
+            "accessNotes": "Use the gate after the kiosk",
+            "entranceNotes": null,
+            "landmarks": [
+              {
+                "label": "Blue kiosk",
+                "notes": "Turn left after the kiosk"
+              }
+            ]
+          },
+          "warnings": [
+            "Confirm that the selected entrance is open and accessible before proceeding."
+          ]
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-08",
+      "method": "GET",
+      "path": "/public/addresses/{code}/media",
+      "actor": "public",
+      "action": "Mint short-lived photo read URLs",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000008",
+            "entranceId": "00000000-0000-4000-8000-000000000003",
+            "landmarkId": null,
+            "expiresInSeconds": 120,
+            "url": "https://storage.example.invalid/presigned-get"
+          }
+        ]
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-09",
+      "method": "POST",
+      "path": "/addresses/{id}/reports",
+      "actor": "bearer",
+      "action": "Submit a correction or abuse report",
+      "body": {
+        "category": "CLOSED_GATE",
+        "details": "The primary gate was closed during the synthetic trial."
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "category": "CLOSED_GATE",
+          "status": "OPEN",
+          "createdAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-09",
+      "method": "POST",
+      "path": "/public/shares/{token}/reports",
+      "actor": "public",
+      "action": "Submit report with valid guest link",
+      "body": {
+        "category": "CLOSED_GATE",
+        "details": "The primary gate was closed during the synthetic trial."
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "category": "CLOSED_GATE",
+          "status": "OPEN",
+          "createdAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-09",
+      "method": "GET",
+      "path": "/addresses/{id}/reports",
+      "actor": "owner",
+      "action": "Page reports for owner review",
+      "body": null,
+      "response": {
+        "data": [
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "category": "CLOSED_GATE",
+            "status": "OPEN",
+            "createdAt": "2026-01-01T13:00:00.000Z",
+            "details": "The primary gate was closed during the synthetic trial."
+          }
+        ],
+        "meta": {
+          "nextCursor": null
+        }
+      },
+      "status": 200,
+      "query": "?limit=20",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-09",
+      "method": "PATCH",
+      "path": "/addresses/{id}/reports/{reportId}",
+      "actor": "owner",
+      "action": "Set report review status",
+      "body": {
+        "status": "RESOLVED"
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "status": "RESOLVED"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404
+      ]
+    },
+    {
+      "issue": "P-09",
+      "method": "PATCH",
+      "path": "/admin/addresses/{id}/status",
+      "actor": "admin",
+      "action": "Hide or restore an address",
+      "body": {
+        "status": "HIDDEN"
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "status": "HIDDEN"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        403,
+        404
+      ]
+    },
+    {
+      "issue": "P-08",
+      "method": "POST",
+      "path": "/addresses/{id}/media/uploads",
+      "actor": "owner",
+      "action": "Presign a private staged image upload",
+      "body": {
+        "contentType": "image/webp",
+        "bytes": 2048,
+        "entranceId": "00000000-0000-4000-8000-000000000003"
+      },
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "uploadUrl": "https://storage.example.invalid/presigned-put",
+          "method": "PUT",
+          "headers": {
+            "Content-Type": "image/webp"
+          },
+          "expiresAt": "2026-01-01T13:00:00.000Z"
+        }
+      },
+      "status": 201,
+      "query": "",
+      "errors": [
+        404,
+        503
+      ]
+    },
+    {
+      "issue": "P-08",
+      "method": "POST",
+      "path": "/addresses/{id}/media/{mediaId}/complete",
+      "actor": "owner",
+      "action": "Validate and sanitize staged image",
+      "body": null,
+      "response": {
+        "data": {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "status": "READY"
+        }
+      },
+      "status": 200,
+      "query": "",
+      "errors": [
+        404,
+        409,
+        503
+      ]
+    },
+    {
+      "issue": "P-08",
+      "method": "DELETE",
+      "path": "/addresses/{id}/media/{mediaId}",
+      "actor": "owner",
+      "action": "Remove a photo and queue object cleanup",
+      "body": null,
+      "response": null,
+      "status": 204,
+      "query": "",
+      "errors": [
+        404
+      ]
+    }
+  ]
+}

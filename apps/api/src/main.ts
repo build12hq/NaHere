@@ -1,67 +1,17 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import {
-  DocumentBuilder,
-  SwaggerModule,
-} from '@nestjs/swagger';
-
-import helmet from 'helmet';
 import { AppModule } from './app.module.js';
+import { configure } from './application.js';
+import { ProductConfig } from './product/config.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const config = app.get(ConfigService);
-
-  app.setGlobalPrefix('api/v1');
-
-  app.enableShutdownHooks();
-
-  app.use(helmet());
-
-  app.enableCors({
-    origin: config.get<string>(
-      'FRONTEND_URL',
-      'http://localhost:3000',
-    ),
-    credentials: true,
-  });
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  if (config.get('NODE_ENV') !== 'production') {
-    const swaggerConfig = new DocumentBuilder()
-      .setTitle('NaHere API')
-      .setDescription(
-        'Intelligent digital addressing infrastructure',
-      )
-      .setVersion('1.0')
-      .addBearerAuth()
-      .build();
-
-    const document = SwaggerModule.createDocument(
-      app,
-      swaggerConfig,
-    );
-
-    SwaggerModule.setup('docs', app, document);
-  }
-
-  const port = Number(config.get('PORT', 4000));
-
-  await app.listen(port);
-
-  console.log(`NaHere API: http://localhost:${port}/api/v1`);
-  console.log(`NaHere Docs: http://localhost:${port}/docs`);
+  const app = await NestFactory.create(AppModule, { bodyParser: false, abortOnError: false, logger: ['warn'] });
+  configure(app);
+  const { port, host } = app.get(ProductConfig);
+  await app.listen(port, host);
+  console.info(`NaHere API listening on port ${port}`);
 }
 
-bootstrap().catch((error: unknown) => {
-  console.error(error);
+bootstrap().catch(() => {
+  console.error('NaHere API could not start. Check environment settings and port availability.');
   process.exitCode = 1;
 });

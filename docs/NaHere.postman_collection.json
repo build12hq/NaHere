@@ -1,0 +1,932 @@
+{
+  "info": {
+    "name": "NaHere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "GET /health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "POST /auth/register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{webOrigin}}"
+          },
+          {
+            "key": "X-NaHere-CSRF",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"resident@example.invalid\",\n  \"password\": \"example-passphrase-only\",\n  \"handle\": \"pilot_resident\",\n  \"displayName\": \"Pilot Resident\",\n  \"role\": \"USER\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code < 300) pm.collectionVariables.set(\"accessToken\", pm.response.json().data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /auth/login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{webOrigin}}"
+          },
+          {
+            "key": "X-NaHere-CSRF",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"resident@example.invalid\",\n  \"password\": \"example-passphrase-only\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code < 300) pm.collectionVariables.set(\"accessToken\", pm.response.json().data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /auth/refresh",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{webOrigin}}"
+          },
+          {
+            "key": "X-NaHere-CSRF",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/refresh"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code < 300) pm.collectionVariables.set(\"accessToken\", pm.response.json().data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /auth/logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{webOrigin}}"
+          },
+          {
+            "key": "X-NaHere-CSRF",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    },
+    {
+      "name": "POST /auth/logout-all",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Origin",
+            "value": "{{webOrigin}}"
+          },
+          {
+            "key": "X-NaHere-CSRF",
+            "value": "1"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout-all"
+      }
+    },
+    {
+      "name": "GET /users/me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me"
+      }
+    },
+    {
+      "name": "PATCH /users/me",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/me",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"displayName\": \"Pilot Rider\",\n  \"role\": \"RIDER\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /users/lookup",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/lookup?handle=pilot_resident"
+      }
+    },
+    {
+      "name": "POST /addresses",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"label\": \"Pilot entrance\",\n  \"building\": {\n    \"latitude\": 6.5244,\n    \"longitude\": 3.3792\n  },\n  \"addressText\": \"Synthetic demo location\",\n  \"accessNotes\": \"Use the gate after the kiosk\",\n  \"visibility\": \"PRIVATE\",\n  \"primaryEntrance\": {\n    \"latitude\": 6.5248,\n    \"longitude\": 3.3795,\n    \"label\": \"Main gate\"\n  },\n  \"postalCode\": \"\",\n  \"landmarks\": [\n    {\n      \"label\": \"Blue kiosk\",\n      \"notes\": \"Turn left after the kiosk\",\n      \"position\": 0\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /addresses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses?limit=20"
+      }
+    },
+    {
+      "name": "GET /addresses/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}"
+      }
+    },
+    {
+      "name": "PATCH /addresses/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"label\": \"Updated pilot entrance\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /addresses/{id}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/entrances",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/entrances",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": 6.5248,\n  \"longitude\": 3.3795,\n  \"label\": \"Foot gate\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /addresses/{id}/entrances/{child}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/entrances/{{child}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notes\": \"Use the pedestrian opening\"\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /addresses/{id}/entrances/{child}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/entrances/{{child}}"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/entrances/{child}/primary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/entrances/{{child}}/primary"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/landmarks",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/landmarks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"label\": \"Blue kiosk\",\n  \"notes\": \"Turn left after the kiosk\",\n  \"position\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /addresses/{id}/landmarks/{child}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/landmarks/{{landmarkId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /addresses/{id}/landmarks/{child}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/landmarks/{{landmarkId}}"
+      }
+    },
+    {
+      "name": "GET /postcodes/lookup",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/postcodes/lookup?code=000001"
+      }
+    },
+    {
+      "name": "POST /geospatial/reverse-geocode",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/geospatial/reverse-geocode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": 6.5244,\n  \"longitude\": 3.3792\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /geospatial/suggestions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/geospatial/suggestions?q=Example%20Road"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/shares/links",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/shares/links",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expiresInHours\": 24\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /addresses/{id}/shares",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/shares?limit=20"
+      }
+    },
+    {
+      "name": "DELETE /addresses/{id}/shares/{shareId}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/shares/{{shareId}}"
+      }
+    },
+    {
+      "name": "GET /public/shares/{token}",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/public/shares/{{token}}"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/shares/direct",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/shares/direct",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipientHandle\": \"pilot_rider\",\n  \"expiresInHours\": 24\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /shares/received",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/shares/received?limit=20"
+      }
+    },
+    {
+      "name": "GET /public/addresses/{code}",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/public/addresses/{{code}}"
+      }
+    },
+    {
+      "name": "GET /addresses/{id}/traces",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/traces?limit=20"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/traces",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/traces",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entranceId\": \"00000000-0000-4000-8000-000000000003\",\n  \"mode\": \"WALK\",\n  \"points\": [\n    {\n      \"latitude\": 6.52465,\n      \"longitude\": 3.3794,\n      \"accuracy\": 12,\n      \"timestamp\": \"2026-01-01T12:59:00.000Z\"\n    },\n    {\n      \"latitude\": 6.5248,\n      \"longitude\": 3.3795,\n      \"accuracy\": 10,\n      \"timestamp\": \"2026-01-01T12:59:16.000Z\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /addresses/{id}/traces/{traceId}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/traces/{{traceId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entranceId\": \"00000000-0000-4000-8000-000000000003\",\n  \"mode\": \"WALK\",\n  \"points\": [\n    {\n      \"latitude\": 6.52465,\n      \"longitude\": 3.3794,\n      \"accuracy\": 12,\n      \"timestamp\": \"2026-01-01T12:59:00.000Z\"\n    },\n    {\n      \"latitude\": 6.5248,\n      \"longitude\": 3.3795,\n      \"accuracy\": 10,\n      \"timestamp\": \"2026-01-01T12:59:16.000Z\"\n    }\n  ],\n  \"version\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/traces/{traceId}/publish",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/traces/{{traceId}}/publish",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "DELETE /addresses/{id}/traces/{traceId}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/traces/{{traceId}}"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/navigation/route",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/navigation/route",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": {\n    \"latitude\": 6.5244,\n    \"longitude\": 3.3792\n  },\n  \"mode\": \"WALK\",\n  \"entranceId\": \"00000000-0000-4000-8000-000000000003\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /addresses/{id}/media",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/media"
+      }
+    },
+    {
+      "name": "POST /public/shares/{token}/navigation/route",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/public/shares/{{token}}/navigation/route",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": {\n    \"latitude\": 6.5244,\n    \"longitude\": 3.3792\n  },\n  \"mode\": \"WALK\",\n  \"entranceId\": \"00000000-0000-4000-8000-000000000003\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /public/shares/{token}/media",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/public/shares/{{token}}/media"
+      }
+    },
+    {
+      "name": "POST /public/addresses/{code}/navigation/route",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/public/addresses/{{code}}/navigation/route",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": {\n    \"latitude\": 6.5244,\n    \"longitude\": 3.3792\n  },\n  \"mode\": \"WALK\",\n  \"entranceId\": \"00000000-0000-4000-8000-000000000003\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /public/addresses/{code}/media",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/public/addresses/{{code}}/media"
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/reports",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/reports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"CLOSED_GATE\",\n  \"details\": \"The primary gate was closed during the synthetic trial.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /public/shares/{token}/reports",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/public/shares/{{token}}/reports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"CLOSED_GATE\",\n  \"details\": \"The primary gate was closed during the synthetic trial.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /addresses/{id}/reports",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/reports?limit=20"
+      }
+    },
+    {
+      "name": "PATCH /addresses/{id}/reports/{reportId}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/reports/{{reportId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"RESOLVED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /admin/addresses/{id}/status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/addresses/{{id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"HIDDEN\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/media/uploads",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/media/uploads",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contentType\": \"image/webp\",\n  \"bytes\": 2048,\n  \"entranceId\": \"00000000-0000-4000-8000-000000000003\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /addresses/{id}/media/{mediaId}/complete",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/media/{{mediaId}}/complete"
+      }
+    },
+    {
+      "name": "DELETE /addresses/{id}/media/{mediaId}",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/addresses/{{id}}/media/{{mediaId}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "webOrigin",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "key": "child",
+      "value": "00000000-0000-4000-8000-000000000003"
+    },
+    {
+      "key": "shareId",
+      "value": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "key": "traceId",
+      "value": "00000000-0000-4000-8000-000000000006"
+    },
+    {
+      "key": "reportId",
+      "value": "00000000-0000-4000-8000-000000000007"
+    },
+    {
+      "key": "mediaId",
+      "value": "00000000-0000-4000-8000-000000000008"
+    },
+    {
+      "key": "token",
+      "value": "SYNTHETIC_TOKEN_PLACEHOLDER_123456789012345"
+    },
+    {
+      "key": "code",
+      "value": "NH-11223344AABBCCDD"
+    },
+    {
+      "key": "landmarkId",
+      "value": "00000000-0000-4000-8000-000000000004"
+    }
+  ]
+}
