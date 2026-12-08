@@ -2,7 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, ValidationPipe, t
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import helmet from 'helmet';
+import * as helmet from 'helmet';
 import { Prisma } from './generated/prisma/client.js';
 import { ProductConfig } from './product/config.js';
 import { limitRate } from './product/http.js';
@@ -70,7 +70,7 @@ export function configure(app: INestApplication) {
     server.set('trust proxy', config.proxyIps);
   }
   app.enableShutdownHooks();
-  app.use(helmet());
+  app.use(helmet.default());
   app.use((req: Request, res: Response, next: NextFunction) => {
     const requestId = randomUUID();
     const start = Date.now();
