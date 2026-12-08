@@ -1631,3 +1631,7 @@ Response example
 ### `DELETE /addresses/{id}/media/{mediaId}`
 
 Remove a photo and queue object cleanup. Access requires `owner` context. Success returns HTTP 204. Expected failure responses include 401, 404, 429.
+
+## Product UI update
+
+The integrated Next.js workspace lives under `apps/web`. The owner address detail screen now uses the entrance, landmark and report endpoints directly. The guest map uses `NEXT_PUBLIC_GOOGLE_MAPS_KEY` on demand, while the navigation request still goes through the existing NaHere API. `/find` opens public codes without sign-in. See the [screen-by-screen pilot guide](PRODUCT_UI_ACCEPTANCE.md) for Vercel and field acceptance.

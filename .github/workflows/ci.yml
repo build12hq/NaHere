@@ -51,6 +51,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm --filter ./apps/api test
       - run: pnpm build
+        env:
+          NEXT_PUBLIC_GOOGLE_MAPS_KEY: fixture-only
       - run: pnpm --filter ./apps/api docs:export && git diff --exit-code -- docs
       - run: pnpm --filter ./apps/api test:e2e
       - run: pnpm --filter ./apps/web exec playwright install --with-deps chromium

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Injectable, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Injectable, Logger, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import type { Coordinate, TracePoint, TravelMode } from '@repo/contracts';
 import * as s from '../generated/contracts/schemas.js';
@@ -43,6 +43,7 @@ const unavailable = { status: 'UNAVAILABLE', suggestion: null } as const;
 
 @Injectable()
 export class ProvidersService {
+  private readonly logger = new Logger(ProvidersService.name);
   constructor(private readonly config: ProductConfig) {}
 
   async reverse(point: Coordinate) {
@@ -83,7 +84,10 @@ export class ProvidersService {
   async route(origin: Coordinate, destination: Coordinate, travelMode: TravelMode) {
     if (travelMode === 'TWO_WHEELER' && !this.config.twoWheeler) return { status: 'UNSUPPORTED_MODE', segment: null };
     const key = this.config.get('GOOGLE_MAPS_SERVER_KEY');
-    if (!key) return { status: 'PROVIDER_UNAVAILABLE', segment: null };
+    if (!key) {
+      this.logger.warn('Google Routes server credential is missing.');
+      return { status: 'PROVIDER_UNAVAILABLE', segment: null };
+    }
     const waypoint = (latLng: Coordinate) => ({ location: { latLng } });
     const response = await providerRequest('https://routes.googleapis.com/directions/v2:computeRoutes', {
       method: 'POST',
@@ -94,8 +98,15 @@ export class ProvidersService {
       body: JSON.stringify({ origin: waypoint(origin), destination: waypoint(destination), travelMode, languageCode: 'en' }),
     });
     if (travelMode === 'TWO_WHEELER' && [400, 422].includes(response.status)) return { status: 'UNSUPPORTED_MODE', segment: null };
+    if (response.status < 200 || response.status >= 300) {
+      this.logger.warn('Google Routes returned HTTP ' + response.status + '.');
+      return { status: 'PROVIDER_UNAVAILABLE', segment: null };
+    }
     const decoded = z.object({routes: z.array(googleRoute).default([])}).safeParse(response.body);
-    if (!decoded.success) return { status: 'PROVIDER_UNAVAILABLE', segment: null };
+    if (!decoded.success) {
+      this.logger.warn('Google Routes returned a response outside the expected format.');
+      return { status: 'PROVIDER_UNAVAILABLE', segment: null };
+    }
     const route = decoded.data.routes[0];
     if (!route) return { status: 'NO_ROUTE', segment: null };
     return {

@@ -51,3 +51,21 @@ The HTTP test suite exercises registration/login, role restrictions, CSRF, sessi
 - The web frontend uses the existing homepage and reference flows. Dedicated nested management forms, richer rider UX and production map interaction still need product design integration. The initial moderator form acts by address UUID and lacks an operator queue UI.
 - Production rate limiting and edge log policy require infrastructure configuration and review. User and address erasure workflows and account recovery need owner policy. Hosted CI, a real Neon branch, deployment and external staging smoke, and security/field release sign-off remain outstanding.
 - P2 is tracked separately. Native, offline, background, recorded Nigerian voice, formal verification, partner delivery, fleet, notification and analytics products remain outside this web release.
+
+## Product UI refresh verification · 8 December 2026
+
+The evidence above records the original release candidate. The product UI refresh was checked from GitHub `main` at `b3a2b37` and a clean export of the revised tree, using Node 24.22.3, pnpm 11.25.0, PostgreSQL 17.12 and PostGIS 3.5.2. No application schema migrations were added.
+
+| Check | Result |
+| --- | --- |
+| Frozen install, Prisma generation, Nest and Next builds, API/web lint and web type check | Passed in the clean source tree. |
+| `pnpm --filter api db:deploy` | Applied four existing migrations to empty native PostgreSQL with PostGIS. The repeat reported no pending migrations. |
+| `pnpm --filter api test` | Six unit tests passed, including the Google Routes response and retry contract. |
+| `pnpm --filter api test:e2e` | Nine integrated API tests passed against native PostGIS. |
+| `pnpm --filter web test:e2e` | Eight runs passed on Chromium, four scenarios each on desktop and emulated mobile. |
+
+The browser suite exercises registration, GPS denial and manual entry, independent building and entrance pins, secondary gate and landmark creation, QR, signed-out guest access, report submission and owner resolution, revocation, sign-out/in and trace recording and publication. The map scenarios intercept browser JavaScript and routing responses to exercise the gate marker, route layer, walking request and fallback. The browser key used by CI is a synthetic fixture.
+
+Initial environment attempts used PGlite, which applied the migrations but failed on some API reads and suite readiness. Switched to native PostgreSQL and PostGIS. The default Playwright browser download was blocked, so the suite used a compatible Chromium binary. An added gate editor test initially matched controls in closed details panels and was corrected to use accessible role locators.
+
+**Pilot gate pending.** Verify live Google Maps and routes on a physical phone using enabled Vercel environments, and run the checklist in [Product UI acceptance](docs/PRODUCT_UI_ACCEPTANCE.md). Live Places, NIPOST, R2 and rider field acceptance are configuration-dependent checks. The operator screen supports moderation by address ID. A moderation queue, native/offline navigation, recorded Nigerian voices, fleet operations and other P2 capabilities remain outside this UI refresh.

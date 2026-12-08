@@ -84,3 +84,13 @@ The detailed file change list follows.
     M	pnpm-lock.yaml
     M	turbo.json
     A	VERIFICATION_REPORT.md
+
+## Product UI refresh
+
+The follow-up patch uses GitHub `main` at `b3a2b37` as its baseline. It updates the integrated `apps/web` workspace and preserves the API endpoint surface, existing migrations, prototype and deployment architecture.
+
+- Branded and reorganised the account, dashboard, address, rider, moderation and guest screens.
+- Added an anonymous public-code finder, the guest interactive map, provider/trace lines, Google Maps handoff and separate routing outcomes.
+- Extended address setup and editing with map pin controls, optional street search and postcode confirmation. Added in-app gate and landmark editing, owner report triage, landmark photo selection and WhatsApp sharing.
+- Added credential-free Google Routes diagnostics and browser regressions. Removed a tracked generated TypeScript build cache.
+- Added a Windows patch workflow and a physical-device test checklist in [Product UI acceptance](docs/PRODUCT_UI_ACCEPTANCE.md).
