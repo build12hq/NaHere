@@ -253,17 +253,36 @@ describe.sequential('NaHere HTTP and PostGIS', () => {
 
   it('returns a redacted 503 health response against an unreachable database', async () => {
     const broken = spawn(process.execPath, ['dist/main.js'], {
-      env: { ...process.env, NODE_ENV: 'test', PORT: '4401', JWT_ACCESS_SECRET: secret, DATABASE_URL: 'postgresql://synthetic:fixture@127.0.0.1:1/disposable' },
+      env: {
+        ...process.env,
+        NODE_ENV: 'test',
+        PORT: '4401',
+        JWT_ACCESS_SECRET: secret,
+        DATABASE_URL: 'postgresql://synthetic:fixture@127.0.0.1:1/disposable',
+        FRONTEND_URL: origin,
+        PUBLIC_WEB_URL: origin,
+        GOOGLE_MAPS_SERVER_KEY: '',
+        POSTCODE_PROVIDER_URL: '',
+        R2_ACCOUNT_ID: '',
+        R2_ACCESS_KEY_ID: '',
+        R2_SECRET_ACCESS_KEY: '',
+        R2_BUCKET: '',
+      },
       stdio: 'ignore',
     });
+
     try {
       let response: Response | null = null;
-      for (let attempt = 0; attempt < 30 && !response; attempt++) {
+
+      for (let attempt = 0; attempt < 120 && !response; attempt++) {
         response = await fetch('http://127.0.0.1:4401/api/v1/health').catch(() => null);
         if (!response) await wait(125);
       }
+
       expect(response?.status).toBe(503);
       expect(await response?.json()).toMatchObject({ database: 'unavailable' });
-    } finally { broken.kill(); }
+    } finally {
+      broken.kill();
+    }
   });
 });

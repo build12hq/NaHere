@@ -399,19 +399,54 @@ function SharePanel({ id }: { id: string }) {
       {qr && <a href={qr} download="nahere-address-qr.png">Download QR</a>}
     </div>{qr && /* eslint-disable-next-line @next/next/no-img-element */
       <img src={qr} width={192} height={192} alt="QR code for this guest link"/>}</>}
-    <form onSubmit={async event => {
-      event.preventDefault();
-      const recipientHandle = text(new FormData(event.currentTarget), 'handle');
-      try {
-        const user = await request<{ displayName: string }>('users/lookup?handle=' + encodeURIComponent(recipientHandle));
-        if (!window.confirm(`Share with ${user.displayName} (@${recipientHandle})?`)) return;
-        await request('addresses/' + id + '/shares/direct', json({ recipientHandle }));
-        setStatus('Shared with @' + recipientHandle);
-        await refresh();
-      } catch (error) { setStatus(message(error)); }
-    }}>
-      <label>Recipient handle<input name="handle" required/></label><button>Find and share</button>
-    </form>
+      <form onSubmit={async event => {
+        event.preventDefault();
+
+        const formElement = event.currentTarget;
+        const form = new FormData(formElement);
+        const recipientHandle = text(form, 'handle');
+        const expiresInHours = Number(form.get('hours'));
+
+        try {
+          const user = await request<{ displayName: string }>(
+            'users/lookup?handle=' + encodeURIComponent(recipientHandle)
+          );
+
+          if (!window.confirm(`Share with ${user.displayName} (@${recipientHandle})?`)) return;
+
+          await request('addresses/' + id + '/shares/direct', json({
+            recipientHandle,
+            expiresInHours,
+          }));
+
+          setStatus('Shared with @' + recipientHandle);
+          formElement.reset();
+          await refresh();
+        } catch (error) {
+          setStatus(message(error));
+        }
+      }}>
+        <label>
+          Recipient handle
+          <input name="handle" required />
+        </label>
+
+        <label>
+          Access expires in hours
+          <input
+            name="hours"
+            type="number"
+            defaultValue="24"
+            min="1"
+            max="168"
+            step="1"
+            required
+          />
+        </label>
+
+        <button>Find and share</button>
+      </form>
+
     {list.isPending && <Notice>Loading grants…</Notice>}
     {list.error && <Notice error>{message(list.error)}</Notice>}
     <ul>{list.data?.data.map(grant => <li key={grant.id}>
