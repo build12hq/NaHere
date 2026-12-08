@@ -1,6 +1,11 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express, {
+  type NextFunction,
+  type Request,
+  type RequestHandler,
+  type Response,
+} from 'express';
 import { randomUUID } from 'node:crypto';
 import * as helmet from 'helmet';
 import { Prisma } from './generated/prisma/client.js';
@@ -70,7 +75,17 @@ export function configure(app: INestApplication) {
     server.set('trust proxy', config.proxyIps);
   }
   app.enableShutdownHooks();
-  app.use(helmet.default());
+  // Vercel's compiler can expose Helmet through an extra default wrapper.
+  const candidate: unknown = helmet.default;
+  const factory = typeof candidate === 'function' ? candidate
+    : candidate && typeof candidate === 'object' && 'default' in candidate ? candidate.default
+    : undefined;
+
+  if (typeof factory !== 'function') {
+    throw new TypeError('Helmet middleware factory is unavailable');
+  }
+
+  app.use((factory as () => RequestHandler)());
   app.use((req: Request, res: Response, next: NextFunction) => {
     const requestId = randomUUID();
     const start = Date.now();
