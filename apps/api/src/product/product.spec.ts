@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import sharp from 'sharp';
-import { coordinate, createAddress, trace } from '@repo/contracts/schemas';
+import { coordinate, createAddress, trace } from '../generated/contracts/schemas.js';
 import { cleanImage } from './media.js';
 import { distanceMeters, validateTrace } from './spatial.js';
 import { ProvidersService } from './providers.js';

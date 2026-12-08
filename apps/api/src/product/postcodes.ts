@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import * as s from '@repo/contracts/schemas';
+import * as s from '../generated/contracts/schemas.js';
 import { ProductConfig } from './config.js';
 import { providerRequest } from './provider-http.js';
 

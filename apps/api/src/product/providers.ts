@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Injectable, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import type { Coordinate, TracePoint, TravelMode } from '@repo/contracts';
-import * as s from '@repo/contracts/schemas';
+import * as s from '../generated/contracts/schemas.js';
 import { z } from 'zod';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.js';
