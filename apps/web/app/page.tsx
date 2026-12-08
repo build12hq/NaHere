@@ -77,7 +77,7 @@ export default function Home() {
       <footer className={styles.footer}>
         <div className={styles.wrap}>
           <Brand />
-          <Link href="/dashboard">Open dashboard <ArrowUpRight size={16} aria-hidden /></Link>
+          <Link href="/find">Find a NaHere address <ArrowUpRight size={16} aria-hidden /></Link>
         </div>
       </footer>
     </div>
