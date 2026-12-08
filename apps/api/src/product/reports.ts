@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Injectable, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import * as s from '@repo/contracts/schemas';
+import * as s from '../generated/contracts/schemas.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.js';
 import { AddressAccessService, uuid } from './addresses.js';

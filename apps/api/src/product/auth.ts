@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import { hash, verify, argon2id } from 'argon2';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import * as schemas from '@repo/contracts/schemas';
+import * as schemas from '../generated/contracts/schemas.js';
 import { z } from 'zod';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma, type User } from '../generated/prisma/client.js';

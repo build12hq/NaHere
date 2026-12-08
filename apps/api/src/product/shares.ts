@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Injectable, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import * as s from '@repo/contracts/schemas';
+import * as s from '../generated/contracts/schemas.js';
 import { createHmac, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ShareGrant } from '../generated/prisma/client.js';

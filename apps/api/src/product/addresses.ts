@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Injectable, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import type { Coordinate } from '@repo/contracts';
-import * as s from '@repo/contracts/schemas';
+import * as s from '../generated/contracts/schemas.js';
 import { randomBytes } from 'node:crypto';
 import { Prisma, type Address } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
